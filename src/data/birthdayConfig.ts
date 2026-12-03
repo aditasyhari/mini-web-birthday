@@ -191,6 +191,8 @@ export const birthdayConfig: BirthdayConfig = {
       'Cimol',
       'Roti Bakar',
       'Martabak',
+      'Pizza',
+      'Soto',
     ],
     rollButtonLabel: 'Acak Pilihan Makanan',
     rollingButtonLabel: 'Sedang mengacak menu...',

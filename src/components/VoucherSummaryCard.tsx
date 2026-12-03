@@ -13,12 +13,13 @@ export function VoucherSummaryCard({ selectedFood, claimedAt }: VoucherSummaryCa
   const [copied, setCopied] = useState<boolean>(false);
 
   const summaryText = [
-    `KLAIM VOUCHER ULANG TAHUN`,
-    `Menu pilihan: ${selectedFood}`,
-    `Status: ${voucherCard.statusValue}`,
-    `Berlaku untuk: ${claimedAt}`,
+    `*KLAIM VOUCHER ULANG TAHUN*`,
     ``,
-    `Terima kasih sudah merayakan hari spesial ini bersamaku, Suamimu.`,
+    `• *Menu Pilihan:* ${selectedFood}`,
+    `• *Status:* ${voucherCard.statusValue}`,
+    `• *Berlaku untuk:* ${claimedAt}`,
+    ``,
+    `Voucher traktiran ulang tahun sudah diklaim. Terima kasih ya ❤️`,
   ].join('\n');
 
   const whatsappUrl = step5.whatsappNumber.trim()

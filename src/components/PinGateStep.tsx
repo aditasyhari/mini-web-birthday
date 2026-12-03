@@ -200,30 +200,41 @@ export function PinGateStep({ onUnlock }: PinGateStepProps) {
               aria-label="Input PIN 6 angka"
             >
               {digits.map((digit, index) => (
-                <input
-                  key={index}
-                  ref={(el) => {
-                    inputRefs.current[index] = el;
-                  }}
-                  type="password"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete="off"
-                  maxLength={6}
-                  aria-label={`Angka ke-${index + 1} dari 6`}
-                  value={digit}
-                  disabled={isUnlocked}
-                  onChange={(e) => handleChange(index, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(index, e)}
-                  onPaste={handlePaste}
-                  className={`h-12 w-full rounded-xl border text-center text-xl font-bold leading-none transition-colors sm:h-13 sm:text-2xl ${
-                    errorMessage
-                      ? 'border-[#9E2A3B] bg-[#FBEAE8] text-[#1A1A1A]'
-                      : digit
-                        ? 'border-[#B83B52] bg-white text-[#1A1A1A]'
-                        : 'border-[#9B6D6B] bg-white text-[#1A1A1A]'
-                  }`}
-                />
+                <div key={index} className="relative h-12 w-full sm:h-13">
+                  <input
+                    ref={(el) => {
+                      inputRefs.current[index] = el;
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    autoComplete="off"
+                    maxLength={6}
+                    aria-label={`Angka ke-${index + 1} dari 6`}
+                    value={digit}
+                    disabled={isUnlocked}
+                    onChange={(e) => handleChange(index, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(index, e)}
+                    onPaste={handlePaste}
+                    className={`h-full w-full rounded-xl border text-center text-base text-transparent selection:bg-transparent transition-colors ${
+                      digit ? 'caret-transparent' : 'caret-[#B83B52]'
+                    } ${
+                      errorMessage
+                        ? 'border-[#9E2A3B] bg-[#FBEAE8]'
+                        : digit
+                          ? 'border-[#B83B52] bg-white'
+                          : 'border-[#9B6D6B] bg-white'
+                    }`}
+                  />
+                  {digit && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                    >
+                      <span className="h-3 w-3 rounded-full bg-[#1A1A1A]" />
+                    </span>
+                  )}
+                </div>
               ))}
             </motion.div>
 
