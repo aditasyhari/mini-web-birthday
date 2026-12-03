@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/foodvoucherstep.tsx","./src/components/handsomechoicestep.tsx","./src/components/letterphotostep.tsx","./src/components/lyricvideostep.tsx","./src/components/pingatestep.tsx","./src/components/vouchersummarycard.tsx","./src/data/birthdayconfig.ts","./src/utils/confetti.ts"],"version":"5.7.3"}
