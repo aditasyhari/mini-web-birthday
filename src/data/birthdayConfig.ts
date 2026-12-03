@@ -79,6 +79,7 @@ export interface BirthdayConfig {
       statusLabel: string;
       statusValue: string;
       issuedLabel: string;
+      validDate: string;
       copyButtonLabel: string;
       copiedButtonLabel: string;
       whatsappButtonLabel: string;
@@ -206,6 +207,7 @@ export const birthdayConfig: BirthdayConfig = {
       statusLabel: 'Status Voucher',
       statusValue: 'Aktif',
       issuedLabel: 'Berlaku untuk',
+      validDate: '4 Desember 2026',
       copyButtonLabel: 'Salin Ringkasan',
       copiedButtonLabel: 'Ringkasan Tersalin',
       whatsappButtonLabel: 'Kirim ke WhatsApp',

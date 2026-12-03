@@ -16,7 +16,7 @@ export function VoucherSummaryCard({ selectedFood, claimedAt }: VoucherSummaryCa
     `KLAIM VOUCHER ULANG TAHUN`,
     `Menu pilihan: ${selectedFood}`,
     `Status: ${voucherCard.statusValue}`,
-    `Tanggal klaim: ${claimedAt}`,
+    `Berlaku untuk: ${claimedAt}`,
     ``,
     `Terima kasih sudah merayakan hari spesial ini bersamaku, Suamimu.`,
   ].join('\n');

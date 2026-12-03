@@ -10,7 +10,6 @@ export function FoodVoucherStep() {
   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
   const [isRolling, setIsRolling] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
-  const [claimedAt, setClaimedAt] = useState<string>('');
   const [isClaimed, setIsClaimed] = useState<boolean>(false);
 
   const rollTimeoutRef = useRef<number | null>(null);
@@ -78,20 +77,18 @@ export function FoodVoucherStep() {
       return;
     }
 
-    const formattedDate = new Intl.DateTimeFormat('id-ID', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(new Date());
-
-    setClaimedAt(formattedDate);
     setIsClaimed(true);
     setErrorMessage('');
     fireGrandCelebration();
   };
 
   if (isClaimed) {
-    return <VoucherSummaryCard selectedFood={selectedFood} claimedAt={claimedAt} />;
+    return (
+      <VoucherSummaryCard
+        selectedFood={selectedFood}
+        claimedAt={step5.voucherCard.validDate}
+      />
+    );
   }
 
   return (

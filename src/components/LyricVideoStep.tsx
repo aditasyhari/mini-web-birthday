@@ -195,35 +195,68 @@ export function LyricVideoStep({ onNext }: LyricVideoStepProps) {
     }
 
     const isStartingFromBeginning = video.currentTime < 0.8;
-    if (isStartingFromBeginning && !video.muted) {
+    video.muted = isMuted;
+    if (!video.muted) {
       try {
-        video.volume = 0;
+        video.volume = isStartingFromBeginning ? 0.05 : 1;
       } catch {
         // Ignore read-only volume on iOS Safari
       }
     }
 
-    let enteredNative = false;
+    // Activate fullscreen immediately and invoke video.play() in the same user-gesture tick
+    // so mobile/desktop browsers never drop unmuted audio permissions across an async await.
+    updateFullscreenMode('fallback');
+
+    let fsPromise: Promise<void> | void | undefined;
     try {
       if (container.requestFullscreen) {
-        await container.requestFullscreen();
-        enteredNative = Boolean(getActiveFullscreenElement());
+        fsPromise = container.requestFullscreen();
       } else if (container.webkitRequestFullscreen) {
-        await container.webkitRequestFullscreen();
-        enteredNative = Boolean(getActiveFullscreenElement());
+        fsPromise = container.webkitRequestFullscreen();
       }
     } catch {
-      enteredNative = false;
+      fsPromise = undefined;
     }
 
-    updateFullscreenMode(enteredNative ? 'native' : 'fallback');
-
+    let playPromise: Promise<void> | undefined;
     try {
-      await video.play();
-      setIsPlaying(true);
+      playPromise = video.play();
     } catch {
-      setIsPlaying(false);
-      setIsBuffering(false);
+      playPromise = undefined;
+    }
+
+    if (fsPromise) {
+      try {
+        await fsPromise;
+        if (getActiveFullscreenElement()) {
+          updateFullscreenMode('native');
+        }
+      } catch {
+        // Keep active fallback overlay when native fullscreen is declined
+      }
+    }
+
+    if (playPromise) {
+      try {
+        await playPromise;
+        setIsPlaying(true);
+      } catch {
+        // Retry muted only if browser strictly blocks unmuted playback
+        if (!video.muted) {
+          try {
+            video.muted = true;
+            setIsMuted(true);
+            await video.play();
+            setIsPlaying(true);
+            return;
+          } catch {
+            // Fall through to stopped state
+          }
+        }
+        setIsPlaying(false);
+        setIsBuffering(false);
+      }
     }
   };
 
@@ -251,6 +284,12 @@ export function LyricVideoStep({ onNext }: LyricVideoStepProps) {
     setIsMuted(video.muted);
     if (video.muted) {
       cancelVolumeFade();
+    } else if (!volumeFadeRafRef.current) {
+      try {
+        video.volume = 1;
+      } catch {
+        // Ignore read-only volume on iOS Safari
+      }
     }
   };
 
@@ -270,8 +309,16 @@ export function LyricVideoStep({ onNext }: LyricVideoStepProps) {
     if (!video || fullscreenModeRef.current === 'none') return;
     setIsBuffering(false);
     setIsVideoVisible(true);
-    if (video.currentTime < 1 && !video.muted) {
-      startAudioFadeIn(video, 600);
+    if (!video.muted) {
+      if (video.currentTime < 1) {
+        startAudioFadeIn(video, 550);
+      } else if (!volumeFadeRafRef.current) {
+        try {
+          video.volume = 1;
+        } catch {
+          // Ignore read-only volume on iOS Safari
+        }
+      }
     }
   };
 
@@ -348,7 +395,22 @@ export function LyricVideoStep({ onNext }: LyricVideoStepProps) {
             onCanPlay={() => setIsBuffering(false)}
             onPause={() => setIsPlaying(false)}
             onEnded={handleVideoEnded}
-            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            onTimeUpdate={(e) => {
+              const video = e.currentTarget;
+              setCurrentTime(video.currentTime);
+              if (
+                video.currentTime >= 0.7 &&
+                !volumeFadeRafRef.current &&
+                !video.muted &&
+                video.volume < 0.99
+              ) {
+                try {
+                  video.volume = 1;
+                } catch {
+                  // Ignore read-only volume on iOS Safari
+                }
+              }
+            }}
             onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
             onError={() => {
               setIsBuffering(false);
